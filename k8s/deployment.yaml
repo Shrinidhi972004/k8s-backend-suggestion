@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infra-alert-analyzer
+  namespace: alert-analyzer
+  labels:
+    app: infra-alert-analyzer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: infra-alert-analyzer
+  template:
+    metadata:
+      labels:
+        app: infra-alert-analyzer
+    spec:
+      containers:
+        - name: infra-alert-analyzer
+          image: shrinidhiupadhyaya/infra-alert-analyzer:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
